@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="title">
+  <title id="title">Morrow Studio symbol</title>
+  <path d="M10 49V26c0-8 4.8-13 11.5-13S33 18 33 26v23M33 26c0-8 4.8-13 11.5-13S56 18 56 26v23" fill="none" stroke="#E99470" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="56" cy="8" r="4" fill="#E99470"/>
+</svg>

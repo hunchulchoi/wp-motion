@@ -14,9 +14,12 @@ for(const route of pages){
   const base=html.match(/data-base="([^"]*)"/)?.[1];
   const slug=html.match(/data-slug="([^"]+)"/)?.[1]||'';
   const ogImage=html.match(/<meta property="og:image" content="([^"]+)"/ )?.[1];
-  if(!page||base===undefined||!/<title>[^<]+<\/title>/.test(html)||!/<meta name="description"/.test(html)||!ogImage)throw Error(`Missing page metadata: ${route||'home'}`);
+  const favicon=html.match(/<link rel="icon" type="image\/svg\+xml" href="([^"]+)"/ )?.[1];
+  if(!page||base===undefined||!/<title>[^<]+<\/title>/.test(html)||!/<meta name="description"/.test(html)||!ogImage||!favicon)throw Error(`Missing page metadata: ${route||'home'}`);
   const imagePath=new URL(ogImage,`https://demo.local/${route}`).pathname.slice(1);
   if(!existsSync(join(root,imagePath)))throw Error(`Missing social image example: ${route||'home'}`);
+  const faviconPath=new URL(favicon,`https://demo.local/${route}`).pathname.slice(1);
+  if(!existsSync(join(root,faviconPath)))throw Error(`Missing favicon: ${route||'home'}`);
   const app={innerHTML:'',querySelectorAll:()=>[]};
   const document={body:{dataset:{page,base,slug}},getElementById:()=>app,querySelector:()=>null,querySelectorAll:()=>[],addEventListener:()=>{},createTreeWalker:()=>({nextNode:()=>false})};
   runInNewContext(source,{document,window:{},NodeFilter:{SHOW_TEXT:4},console});

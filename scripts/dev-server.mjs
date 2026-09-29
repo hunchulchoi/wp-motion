@@ -8,7 +8,8 @@ const allowed=new Set([
   'index.html','about/index.html','contact/index.html',
   'works/index.html','works/aster/index.html','works/namu/index.html','works/forma/index.html',
   'insights/index.html','insights/motion-matters/index.html','insights/quiet-design/index.html','insights/better-stories/index.html',
-  'assets/site.css','assets/site.js','assets/aster.svg','assets/namu.svg','assets/forma.svg','assets/hero-dream.jpg'
+  'assets/site.css','assets/site.js','assets/aster.svg','assets/namu.svg','assets/forma.svg',
+  'assets/hero-dream.jpg','assets/logo-mark.svg','assets/morrow-logo.svg','assets/morrow-logo-light.svg','assets/favicon.svg'
 ]);
 const mime={html:'text/html; charset=utf-8',css:'text/css; charset=utf-8',js:'text/javascript; charset=utf-8',svg:'image/svg+xml',jpg:'image/jpeg'};
 const server=createServer(async(req,res)=>{
