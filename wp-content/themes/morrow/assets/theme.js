@@ -79,9 +79,54 @@ const translatable=[];
 const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,{acceptNode:n=>/^(SCRIPT|STYLE)$/.test(n.parentElement.tagName)?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});
 while(walker.nextNode()){const node=walker.currentNode;const original=node.nodeValue;const key=original.trim();if(textEN[key])translatable.push({node,original,key})}
 const placeholderFields=[...document.querySelectorAll('[placeholder]')].map(node=>({node,original:node.placeholder}));
-let currentLanguage='ko';
-function setLanguage(language){currentLanguage=language;document.documentElement.lang=language;translatable.forEach(({node,original,key})=>{node.nodeValue=language==='en'?original.replace(key,textEN[key]):original});placeholderFields.forEach(({node,original})=>{node.placeholder=language==='en'?(placeholdersEN[original]||original):original});const button=document.querySelector('.lang-button');button.innerHTML=language==='en'?'EN <span aria-hidden="true">/</span> KR':'KR <span aria-hidden="true">/</span> EN';button.setAttribute('aria-label',language==='en'?'Switch language, current English':'언어 전환, 현재 한국어');try{sessionStorage.setItem('morrow-language',language)}catch{}}
+let currentLanguage=document.documentElement.lang.toLowerCase().startsWith('en')?'en':'ko';
+function setLanguage(language){currentLanguage=language;document.documentElement.lang=language;translatable.forEach(({node,original,key})=>{node.nodeValue=language==='en'?original.replace(key,textEN[key]):original});placeholderFields.forEach(({node,original})=>{node.placeholder=language==='en'?(placeholdersEN[original]||original):original});const button=document.querySelector('.lang-button');button.innerHTML=language==='en'?'EN <span aria-hidden="true">/</span> KR':'KR <span aria-hidden="true">/</span> EN';button.setAttribute('aria-label',language==='en'?'Switch language, current English':'언어 전환, 현재 한국어');window.dispatchEvent(new Event('languagechange'));try{sessionStorage.setItem('morrow-language',language)}catch{}}
 document.querySelector('.lang-button')?.addEventListener('click',()=>setLanguage(currentLanguage==='ko'?'en':'ko'));
 try{if(sessionStorage.getItem('morrow-language')==='en')setLanguage('en')}catch{}
 if(document.documentElement.lang&&document.documentElement.lang.startsWith('en'))setLanguage('en')
 if('IntersectionObserver' in window){const observer=new IntersectionObserver(entries=>{entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add('is-visible');observer.unobserve(entry.target)}})},{threshold:.12});document.querySelectorAll('.reveal').forEach(el=>observer.observe(el))}else document.querySelectorAll('.reveal').forEach(el=>el.classList.add('is-visible'));
+
+
+// Motion study: cycle through shape, rhythm, and flow while the section is visible.
+const motionStudy=document.querySelector('.motion-study');
+const motionModes=['shape','rhythm','flow'];
+let motionTimer=0,motionVisible=false,motionPaused=false;
+const motionPreference=matchMedia('(prefers-reduced-motion: reduce)');
+const motionToggle=document.querySelector('.motion-toggle');
+function setMotionMode(mode){
+  if(!motionStudy||!motionModes.includes(mode))return;
+  motionStudy.dataset.mode=mode;
+  motionStudy.querySelectorAll('[data-motion-mode]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.motionMode===mode)));
+  motionStudy.querySelectorAll('[data-motion-caption]').forEach(caption=>caption.hidden=caption.dataset.motionCaption!==mode);
+}
+function updateMotion(){
+  clearTimeout(motionTimer);motionTimer=0;
+  const reduced=motionPreference.matches;
+  document.body.classList.toggle('motion-paused',motionPaused);
+  if(motionToggle){
+    const paused=motionPaused||reduced;
+    motionToggle.setAttribute('aria-pressed',String(paused));
+    motionToggle.disabled=reduced;
+    motionToggle.querySelector('.pause-symbol').textContent=paused?'▷':'Ⅱ';
+    motionToggle.querySelector('.motion-toggle-label').textContent=reduced?(currentLanguage==='en'?'Reduced motion':'모션 최소화'):paused?(currentLanguage==='en'?'Play motion':'모션 재생하기'):(currentLanguage==='en'?'Pause motion':'모션 멈추기');
+  }
+  if(!motionStudy)return;
+  const status=motionStudy.querySelector('[data-motion-status]');
+  const blocked=motionPaused||reduced||document.hidden||!motionVisible||motionStudy.matches(':hover,:focus-within');
+  if(status)status.textContent=reduced?'모션 최소화':blocked?'PAUSED':'AUTO · 05 SEC';
+  if(!blocked)motionTimer=setTimeout(()=>{const i=motionModes.indexOf(motionStudy.dataset.mode);setMotionMode(motionModes[(i+1)%motionModes.length]);updateMotion()},5000);
+}
+motionStudy?.querySelectorAll('[data-motion-mode]').forEach(button=>button.addEventListener('click',()=>{setMotionMode(button.dataset.motionMode);updateMotion()}));
+motionStudy?.addEventListener('mouseenter',updateMotion);
+motionStudy?.addEventListener('mouseleave',updateMotion);
+motionStudy?.addEventListener('focusin',updateMotion);
+motionStudy?.addEventListener('focusout',()=>setTimeout(updateMotion,0));
+motionToggle?.addEventListener('click',()=>{motionPaused=!motionPaused;updateMotion()});
+motionPreference.addEventListener('change',updateMotion);
+window.addEventListener('languagechange',updateMotion);
+document.addEventListener('visibilitychange',updateMotion);
+if(motionStudy&&'IntersectionObserver' in window){
+  const motionObserver=new IntersectionObserver(entries=>{motionVisible=entries[0].isIntersecting;updateMotion()},{rootMargin:'60px'});
+  motionObserver.observe(motionStudy);
+}else motionVisible=Boolean(motionStudy);
+updateMotion();

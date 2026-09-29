@@ -15,6 +15,9 @@ add_action( 'wp_enqueue_scripts', function () {
 	$ver = wp_get_theme()->get( 'Version' );
 	wp_enqueue_style( 'morrow-site', get_theme_file_uri( 'assets/site.css' ), array(), $ver );
 	wp_enqueue_script( 'morrow-theme', get_theme_file_uri( 'assets/theme.js' ), array(), $ver, true );
+	if ( is_front_page() ) {
+		wp_enqueue_script( 'morrow-atmosphere', get_theme_file_uri( 'assets/hero-atmosphere.js' ), array(), $ver, true );
+	}
 } );
 
 /* Work custom post type + editable fields. */

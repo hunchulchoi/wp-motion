@@ -7,7 +7,7 @@
 <head>
 	<meta charset="<?php bloginfo( 'charset' ); ?>">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
-	<meta name="theme-color" content="#f4f1e9">
+	<meta name="theme-color" content="#bd4b11">
 	<meta name="description" content="<?php echo esc_attr( morrow_meta_description() ); ?>">
 	<meta property="og:title" content="<?php echo esc_attr( wp_get_document_title() ); ?>">
 	<meta property="og:description" content="<?php echo esc_attr( morrow_meta_description() ); ?>">

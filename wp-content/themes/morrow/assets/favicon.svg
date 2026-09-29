@@ -1,6 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="title">
-  <title id="title">Morrow Studio</title>
-  <rect width="64" height="64" rx="15" fill="#1B1C1A"/>
-  <path d="M10 49V26c0-8 4.8-13 11.5-13S33 18 33 26v23M33 26c0-8 4.8-13 11.5-13S56 18 56 26v23" fill="none" stroke="#E99470" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="56" cy="8" r="4" fill="#E99470"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#232720"/><path d="M12 44V24h7v3q7-7 13 0 10-8 16 1v16h-7V32q-3-6-7 0v12h-7V32q-4-6-8 0v12Z" fill="#f4f1e9"/><circle cx="52" cy="44" r="4" fill="#e99b78"/></svg>
