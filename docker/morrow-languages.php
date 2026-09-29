@@ -90,27 +90,43 @@ foreach ( get_posts( array( 'post_type' => array( 'page', 'work', 'insight' ), '
 
 /* Terms: EN variants linked to KO ones */
 
+$term_pairs = array(
+	'insight_cat' => array(
+		array( 'ko' => 'Perspective', 'en' => 'Perspective' ),
+		array( 'ko' => 'Design Notes', 'en' => 'Design Notes' ),
+	),
+	'insight_tag' => array(
+		array( 'ko' => '모션', 'en' => 'Motion' ),
+		array( 'ko' => '경험', 'en' => 'Experience' ),
+		array( 'ko' => '디자인', 'en' => 'Design' ),
+		array( 'ko' => '타이포그래피', 'en' => 'Typography' ),
+		array( 'ko' => '브랜드 전략', 'en' => 'Brand strategy' ),
+		array( 'ko' => '스토리텔링', 'en' => 'Storytelling' ),
+	),
+);
 $term_links = array();
-foreach ( array( 'Perspective', 'Design Notes' ) as $term_name ) {
-	$ko_term = term_exists( $term_name, 'insight_cat' );
-	if ( ! $ko_term ) continue;
-	$ko_tid = (int) $ko_term['term_id'];
-	if ( ! pll_get_term_language( $ko_tid ) ) {
-		$model->term->set_language( $ko_tid, 'ko' );
+foreach ( $term_pairs as $taxonomy => $pairs ) {
+	foreach ( $pairs as $pair ) {
+		$ko_term = term_exists( $pair['ko'], $taxonomy );
+		if ( ! $ko_term ) continue;
+		$ko_tid = (int) ( is_array( $ko_term ) ? $ko_term['term_id'] : $ko_term );
+		if ( ! pll_get_term_language( $ko_tid ) ) $model->term->set_language( $ko_tid, 'ko' );
+		$en_tid = 0;
+		$en_slug = sanitize_title( $pair['en'] ) . '-en';
+		foreach ( get_terms( array( 'taxonomy' => $taxonomy, 'hide_empty' => false, 'lang' => 'en', 'slug' => $en_slug ) ) as $t ) {
+			$en_tid = (int) $t->term_id;
+		}
+		if ( ! $en_tid ) {
+			$new = wp_insert_term( $pair['en'], $taxonomy, array( 'slug' => $en_slug ) );
+			if ( ! is_wp_error( $new ) ) $en_tid = (int) $new['term_id'];
+		}
+		if ( $en_tid ) {
+			$model->term->set_language( $en_tid, 'en' );
+			pll_save_term_translations( array( 'ko' => $ko_tid, 'en' => $en_tid ) );
+		}
+		$term_links[ $taxonomy ][ $pair['ko'] ] = array( 'ko' => $ko_tid, 'en' => $en_tid );
+		$term_links[ $taxonomy ][ $pair['en'] ] = array( 'ko' => $ko_tid, 'en' => $en_tid );
 	}
-	$en_tid = 0;
-	foreach ( get_terms( array( 'taxonomy' => 'insight_cat', 'hide_empty' => false, 'lang' => 'en', 'name' => $term_name ) ) as $t ) {
-		$en_tid = (int) $t->term_id;
-	}
-	if ( ! $en_tid ) {
-		$new = wp_insert_term( $term_name, 'insight_cat', array( 'slug' => sanitize_title( $term_name ) . '-en' ) );
-		if ( ! is_wp_error( $new ) ) $en_tid = (int) $new['term_id'];
-	}
-	if ( $en_tid ) {
-		$model->term->set_language( $en_tid, 'en' );
-		pll_save_term_translations( array( 'ko' => $ko_tid, 'en' => $en_tid ) );
-	}
-	$term_links[ $term_name ] = array( 'ko' => $ko_tid, 'en' => $en_tid );
 }
 
 /* Pages: EN counterparts */
@@ -198,6 +214,7 @@ $insights_en = array(
 		'slug'    => 'how-motion-gives-direction',
 		'title'   => 'How motion gives direction',
 		'excerpt' => 'Good motion catches the eye and guides the next action.',
+		'tags'    => array( 'Motion', 'Experience' ),
 		'copy'    => array(
 			'intro'    => 'A strong experience may begin with a striking scene, but its direction is what stays with us.',
 			'heading1' => 'Before asking what to show,<br>ask why it moves',
@@ -213,6 +230,7 @@ $insights_en = array(
 		'slug'    => 'why-quiet-design-stays-with-us',
 		'title'   => 'Why quiet design stays with us',
 		'excerpt' => 'The message becomes clearer as we remove what is unnecessary.',
+		'tags'    => array( 'Design', 'Typography' ),
 		'copy'    => array(
 			'intro'    => 'Quiet design is not an empty screen. It is the result of choosing what matters most.',
 			'heading1' => 'The less we add,<br>the clearer it becomes',
@@ -228,6 +246,7 @@ $insights_en = array(
 		'slug'    => 'questions-that-find-a-brands-next-story',
 		'title'   => 'Questions that find a brand’s next story',
 		'excerpt' => 'We decide what to say before deciding what to show.',
+		'tags'    => array( 'Brand strategy', 'Storytelling' ),
 		'copy'    => array(
 			'intro'    => 'To find a brand’s next story, ask what it should leave with people before choosing a new expression.',
 			'heading1' => 'The first question<br>is always about people',
@@ -270,11 +289,16 @@ foreach ( $insights_en as $slug => $data ) {
 	$ko_terms = wp_get_post_terms( $ko_id, 'insight_cat', array( 'fields' => 'names' ) );
 	$en_term_ids = array();
 	foreach ( $ko_terms as $name ) {
-		if ( ! empty( $term_links[ $name ]['en'] ) ) $en_term_ids[] = $term_links[ $name ]['en'];
+		if ( ! empty( $term_links['insight_cat'][ $name ]['en'] ) ) $en_term_ids[] = $term_links['insight_cat'][ $name ]['en'];
 	}
 	if ( $en_term_ids ) {
 		wp_set_post_terms( $en_id, $en_term_ids, 'insight_cat' );
 	}
+	$en_tag_ids = array();
+	foreach ( $data['tags'] as $tag_name ) {
+		if ( ! empty( $term_links['insight_tag'][ $tag_name ]['en'] ) ) $en_tag_ids[] = $term_links['insight_tag'][ $tag_name ]['en'];
+	}
+	if ( $en_tag_ids ) wp_set_post_terms( $en_id, $en_tag_ids, 'insight_tag' );
 	morrow_link( $ko_id, $en_id );
 	morrow_normalize_slug( $en_id, $en_slug );
 }

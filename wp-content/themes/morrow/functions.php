@@ -49,6 +49,16 @@ add_action( 'init', function () {
 		'show_in_rest'  => true,
 		'rewrite'       => false,
 	) );
+	register_taxonomy( 'insight_tag', 'insight', array(
+		'label'             => 'Insight tags',
+		'public'            => true,
+		'hierarchical'      => false,
+		'show_ui'           => true,
+		'show_admin_column' => true,
+		'show_in_rest'      => true,
+		'rewrite'           => false,
+		'query_var'         => false,
+	) );
 	foreach ( MORROW_WORK_FIELDS as $field ) {
 		register_post_meta( 'work', "morrow_{$field}", array(
 			'type'              => 'string',
@@ -62,7 +72,7 @@ add_action( 'init', function () {
 /* Polylang: translate our custom types (default is post/page only). */
 
 add_filter( 'pll_get_post_types', fn( $types ) => is_array( $types ) ? array_merge( $types, array( 'work', 'insight' ) ) : $types );
-add_filter( 'pll_get_taxonomies', fn( $taxes ) => is_array( $taxes ) ? array_merge( $taxes, array( 'insight_cat' ) ) : $taxes );
+add_filter( 'pll_get_taxonomies', fn( $taxes ) => is_array( $taxes ) ? array_merge( $taxes, array( 'insight_cat', 'insight_tag' ) ) : $taxes );
 
 /** Slug of the Korean counterpart for the queried object (Polylang-aware). */
 function morrow_ko_slug() {
@@ -185,13 +195,17 @@ function morrow_insights() {
 function morrow_article_row( WP_Post $post, $number ) {
 	$cat = get_the_terms( $post->ID, 'insight_cat' );
 	$cat_name = ( $cat && ! is_wp_error( $cat ) ) ? $cat[0]->name : '';
+	$tags = get_the_terms( $post->ID, 'insight_tag' );
+	$tags = ( $tags && ! is_wp_error( $tags ) ) ? $tags : array();
+	$tag_slugs = wp_list_pluck( $tags, 'slug' );
 	?>
-	<a class="article-row reveal" data-category="<?php echo esc_attr( $cat_name ); ?>" href="<?php echo esc_url( get_permalink( $post ) ); ?>">
+	<a class="article-row reveal" data-category="<?php echo esc_attr( $cat_name ); ?>" data-tags="<?php echo esc_attr( implode( ' ', $tag_slugs ) ); ?>" href="<?php echo esc_url( get_permalink( $post ) ); ?>">
 		<span class="article-number"><?php echo esc_html( $number ); ?></span>
 		<div>
 			<span class="card-kicker"><?php echo esc_html( $cat_name . ' · ' . get_the_date( 'Y.m.d', $post ) ); ?></span>
 			<h3><?php echo esc_html( get_the_title( $post ) ); ?></h3>
 			<p><?php echo esc_html( get_the_excerpt( $post ) ); ?></p>
+			<?php if ( $tags ) : ?><span class="insight-tags" aria-label="<?php echo esc_attr( function_exists( 'pll_current_language' ) && 'en' === pll_current_language( 'slug' ) ? 'Tags' : '태그' ); ?>"><?php foreach ( $tags as $tag ) : ?><span class="tag-chip"><?php echo esc_html( $tag->name ); ?></span><?php endforeach; ?></span><?php endif; ?>
 		</div>
 		<span class="project-arrow" aria-hidden="true">↗</span>
 	</a>

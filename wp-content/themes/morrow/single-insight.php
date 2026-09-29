@@ -6,6 +6,9 @@ get_header();
 the_post();
 $cat      = get_the_terms( get_the_ID(), 'insight_cat' );
 $cat_name = ( $cat && ! is_wp_error( $cat ) ) ? $cat[0]->name : '';
+$tags     = get_the_terms( get_the_ID(), 'insight_tag' );
+$tags     = ( $tags && ! is_wp_error( $tags ) ) ? $tags : array();
+$is_en    = function_exists( 'pll_current_language' ) && 'en' === pll_current_language( 'slug' );
 $number   = morrow_article_number( get_post() );
 $next     = morrow_next_in( morrow_insights(), get_post() );
 ?>
@@ -16,6 +19,7 @@ $next     = morrow_next_in( morrow_insights(), get_post() );
 		<span class="eyebrow"><?php echo esc_html( $cat_name . ' / ' . get_the_date( 'Y.m.d' ) ); ?></span>
 		<h1 class="page-title reveal"><?php the_title(); ?></h1>
 		<p class="detail-lead"><?php echo esc_html( get_the_excerpt() ); ?></p>
+		<?php if ( $tags ) : ?><div class="insight-tags insight-detail-tags" aria-label="<?php echo esc_attr( $is_en ? 'Tags' : '태그' ); ?>"><?php foreach ( $tags as $tag ) : ?><a class="tag-chip" href="<?php echo esc_url( add_query_arg( 'tag', $tag->slug, morrow_url( '/insights/' ) ) ); ?>"><?php echo esc_html( $tag->name ); ?></a><?php endforeach; ?></div><?php endif; ?>
 	</section>
 	<div class="article-cover shell">
 		<span>THOUGHTS IN MOTION</span>

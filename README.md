@@ -7,7 +7,7 @@
 ## 구조
 
 - `wp-content/themes/morrow/` — 테마. Works는 `work` CPT(메타 박스로 문제/접근/결과 편집), Insights는 `insight` CPT + `insight_cat` 분류, About/Contact는 페이지 템플릿.
-- `wp-content/themes/morrow/assets/` — 정적 데모와 동일한 `site.css`와 상호작용용 `theme.js`(KR/EN 전환, 필터, 리빌, 문의 폼 검증, 읽기 진행 표시).
+- `wp-content/themes/morrow/assets/` — 정적 데모와 동일한 `site.css`와 상호작용용 `theme.js`(KR/EN 전환, Works·Insights 카테고리/태그 필터, 리빌, 문의 폼 검증, 읽기 진행 표시).
 - 홈에는 천 움직임과 물안개, 3D 선 그래픽의 자동 형태·리듬·흐름 전환을 더했습니다. 오렌지 테마와 Pretendard 글꼴을 사용하며, 모션은 일시정지하거나 시스템 설정에서 줄일 수 있습니다.
 - `docker/wp-init.sh` — 엔트리포인트. Apache를 띄우고 DB 준비 후 `wp core install` → 테마 활성화 → 시드 → 퍼머링크까지 자동 수행.
 - `docker/morrow-seed.php` — 데모 콘텐츠 시드(멱등, 슬러그 기준 upsert). 페이지·Works 3건·인사이트 3건과 앞 페이지 옵션을 만든다.

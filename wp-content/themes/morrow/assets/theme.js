@@ -2,7 +2,30 @@
 const menu=document.querySelector('.menu-button');
 menu?.addEventListener('click',()=>{const open=menu.getAttribute('aria-expanded')!=='true';menu.setAttribute('aria-expanded',String(open));menu.setAttribute('aria-label',open?'메뉴 닫기':'메뉴 열기');document.getElementById('site-nav').classList.toggle('open',open)});
 document.addEventListener('keydown',event=>{if(event.key==='Escape'&&menu?.getAttribute('aria-expanded')==='true'){menu.setAttribute('aria-expanded','false');menu.setAttribute('aria-label','메뉴 열기');document.getElementById('site-nav').classList.remove('open');menu.focus()}});
-document.querySelectorAll('.filter-bar').forEach(bar=>bar.addEventListener('click',event=>{const button=event.target.closest('.filter-button');if(!button||!bar.contains(button))return;bar.querySelectorAll('.filter-button').forEach(item=>{const active=item===button;item.classList.toggle('active',active);item.setAttribute('aria-pressed',String(active))});const key=button.dataset.filter?'filter':'category';const value=button.dataset[key];const cards=bar.nextElementSibling.querySelectorAll('a');cards.forEach(card=>{card.hidden=value!=='all'&&card.dataset[key]!==value});const empty=bar.parentElement.querySelector('.empty-state');if(empty)empty.hidden=[...cards].some(card=>!card.hidden)}));
+function applyInsightFilters(archive){
+  const list=archive?.querySelector('.article-list');
+  if(!list)return;
+  const category=archive.querySelector('[data-filter-group="category"] .filter-button.active')?.dataset.category||'all';
+  const tag=archive.querySelector('[data-filter-group="tag"] .filter-button.active')?.dataset.tag||'all';
+  const rows=[...list.querySelectorAll('.article-row')];
+  rows.forEach(row=>{const tags=(row.dataset.tags||'').split(' ');row.hidden=(category!=='all'&&row.dataset.category!==category)||(tag!=='all'&&!tags.includes(tag))});
+  const empty=archive.querySelector('.empty-state');
+  if(empty)empty.hidden=rows.some(row=>!row.hidden);
+}
+document.querySelectorAll('.filter-bar').forEach(bar=>bar.addEventListener('click',event=>{
+  const button=event.target.closest('.filter-button');
+  if(!button||!bar.contains(button))return;
+  bar.querySelectorAll('.filter-button').forEach(item=>{const active=item===button;item.classList.toggle('active',active);item.setAttribute('aria-pressed',String(active))});
+  const archive=bar.closest('.archive');
+  if(button.dataset.filter===undefined&&archive?.querySelector('.article-list')){applyInsightFilters(archive);return}
+  const key=button.dataset.filter!==undefined?'filter':'category';
+  const value=button.dataset[key];
+  const cards=bar.nextElementSibling.querySelectorAll('a');
+  cards.forEach(card=>{card.hidden=value!=='all'&&card.dataset[key]!==value});
+  const empty=bar.parentElement.querySelector('.empty-state');
+  if(empty)empty.hidden=[...cards].some(card=>!card.hidden);
+}));
+document.querySelectorAll('.archive').forEach(applyInsightFilters);
 const form=document.querySelector('.contact-form');
 form?.addEventListener('submit',event=>{event.preventDefault();const fields=[...form.querySelectorAll('input[required],textarea[required]')];fields.forEach(field=>field.setAttribute('aria-invalid',String(!field.checkValidity())));const invalid=fields.find(field=>!field.checkValidity());const message=form.querySelector('.form-message');if(invalid){message.textContent=currentLanguage==='en'?'Check the required fields and email format.':'필수 항목을 확인해 주세요. 이메일 형식도 확인해 주세요.';message.classList.remove('success');invalid.focus();return}message.textContent=currentLanguage==='en'?'Looks good! This demo did not send your message.':'입력 확인 완료! 데모이므로 내용은 전송되지 않았습니다.';message.classList.add('success');form.reset()});
 form?.addEventListener('input',event=>{const field=event.target;if(field.matches('[aria-invalid]'))field.setAttribute('aria-invalid',String(!field.checkValidity()))});

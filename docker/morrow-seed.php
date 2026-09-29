@@ -130,6 +130,7 @@ $articles = array(
 		'post_excerpt' => '좋은 모션은 시선을 붙잡는 동시에 다음 행동을 알려줍니다.',
 		'post_date'    => '2026-09-24 10:00:00',
 		'terms'        => array( (int) $cat_perspective['term_id'] ),
+		'tags'         => array( '모션', '경험' ),
 		'copy'         => array(
 			'intro'    => '좋은 경험은 눈에 띄는 장면에서 시작될 수 있지만, 오래 기억되는 이유는 그 장면이 전하는 방향에 있습니다.',
 			'heading1' => '무엇을 보여 줄지보다<br>왜 움직이는지',
@@ -147,6 +148,7 @@ $articles = array(
 		'post_excerpt' => '요소를 덜어 낼수록 메시지는 더 선명해집니다.',
 		'post_date'    => '2026-09-11 10:00:00',
 		'terms'        => array( (int) $cat_notes['term_id'] ),
+		'tags'         => array( '디자인', '타이포그래피' ),
 		'copy'         => array(
 			'intro'    => '조용한 디자인은 빈 화면이 아닙니다. 가장 중요한 것을 위해 나머지 요소의 역할을 신중히 정한 결과입니다.',
 			'heading1' => '덜어낼수록<br>선명해지는 것',
@@ -164,6 +166,7 @@ $articles = array(
 		'post_excerpt' => '보여 주기 전에 무엇을 말할지부터 정합니다.',
 		'post_date'    => '2026-08-28 10:00:00',
 		'terms'        => array( (int) $cat_perspective['term_id'] ),
+		'tags'         => array( '브랜드 전략', '스토리텔링' ),
 		'copy'         => array(
 			'intro'    => '브랜드의 다음 이야기를 찾으려면 새로운 표현을 고르기 전에 지금 사람들에게 무엇을 남기고 싶은지 물어야 합니다.',
 			'heading1' => '첫 질문은<br>언제나 사람에게',
@@ -180,7 +183,8 @@ $articles = array(
 foreach ( $articles as $article ) {
 	$copy  = $article['copy'];
 	$terms = $article['terms'];
-	unset( $article['copy'], $article['terms'] );
+	$tag_names = $article['tags'];
+	unset( $article['copy'], $article['terms'], $article['tags'] );
 	$article['post_type'] = 'insight';
 	$article['post_content'] = sprintf(
 		'<p class="article-intro">%s</p><h2>%s</h2><p>%s</p><p>%s</p><blockquote>%s</blockquote><h2>%s</h2><p>%s</p><p>%s</p>',
@@ -189,6 +193,13 @@ foreach ( $articles as $article ) {
 	$id = morrow_seed_post( $article );
 	if ( $id ) {
 		wp_set_post_terms( $id, $terms, 'insight_cat' );
+		$tag_ids = array();
+		foreach ( $tag_names as $tag_name ) {
+			$tag = term_exists( $tag_name, 'insight_tag' );
+			if ( ! $tag ) $tag = wp_insert_term( $tag_name, 'insight_tag' );
+			if ( ! is_wp_error( $tag ) ) $tag_ids[] = (int) ( is_array( $tag ) ? $tag['term_id'] : $tag );
+		}
+		wp_set_post_terms( $id, $tag_ids, 'insight_tag' );
 	}
 }
 
