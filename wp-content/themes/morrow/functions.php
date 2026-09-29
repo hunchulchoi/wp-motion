@@ -192,14 +192,14 @@ function morrow_insights() {
 	) );
 }
 
-function morrow_article_row( WP_Post $post, $number ) {
+function morrow_article_row( WP_Post $post, $number, $hidden = false ) {
 	$cat = get_the_terms( $post->ID, 'insight_cat' );
 	$cat_name = ( $cat && ! is_wp_error( $cat ) ) ? $cat[0]->name : '';
 	$tags = get_the_terms( $post->ID, 'insight_tag' );
 	$tags = ( $tags && ! is_wp_error( $tags ) ) ? $tags : array();
 	$tag_slugs = wp_list_pluck( $tags, 'slug' );
 	?>
-	<a class="article-row reveal" data-category="<?php echo esc_attr( $cat_name ); ?>" data-tags="<?php echo esc_attr( implode( ' ', $tag_slugs ) ); ?>" href="<?php echo esc_url( get_permalink( $post ) ); ?>">
+	<a class="article-row reveal" data-category="<?php echo esc_attr( $cat_name ); ?>" data-tags="<?php echo esc_attr( implode( ' ', $tag_slugs ) ); ?>" href="<?php echo esc_url( get_permalink( $post ) ); ?>"<?php echo $hidden ? ' hidden' : ''; ?>>
 		<span class="article-number"><?php echo esc_html( $number ); ?></span>
 		<div>
 			<span class="card-kicker"><?php echo esc_html( $cat_name . ' · ' . get_the_date( 'Y.m.d', $post ) ); ?></span>
@@ -228,6 +228,7 @@ function morrow_next_in( array $posts, WP_Post $current ) {
 }
 
 function morrow_meta_description() {
+	$is_en = function_exists( 'pll_current_language' ) && 'en' === pll_current_language( 'slug' );
 	if ( is_singular() ) {
 		$post = get_post();
 		if ( 'work' === $post->post_type ) {
@@ -237,5 +238,28 @@ function morrow_meta_description() {
 		$excerpt = get_the_excerpt( $post );
 		if ( $excerpt ) return $excerpt;
 	}
-	return '가상의 크리에이티브 스튜디오 모션 웹사이트 데모. 브랜드 스토리, 프로젝트, 인사이트를 만나보세요.';
+	if ( is_post_type_archive( 'work' ) ) {
+		return $is_en
+			? 'Fictional projects for brands, products, and spaces. Different challenges, one clear experience.'
+			: '브랜드와 제품, 공간을 위한 가상 프로젝트입니다. 서로 다른 과제를 하나의 선명한 경험으로 연결합니다.';
+	}
+	if ( is_post_type_archive( 'insight' ) ) {
+		return $is_en
+			? 'Notes on the questions we meet in practice.'
+			: '현장의 질문들.';
+	}
+	$ko_slug = morrow_ko_slug();
+	if ( 'about' === $ko_slug ) {
+		return $is_en
+			? 'We begin with questions to find a brand’s direction. We look for lasting purpose before polished outcomes.'
+			: '질문에서 시작해 브랜드의 방향을 찾습니다. 우리는 보기 좋은 결과보다 오래 남는 이유를 먼저 찾습니다.';
+	}
+	if ( 'contact' === $ko_slug ) {
+		return $is_en
+			? 'A good start is a conversation. Tell us what you are thinking.'
+			: '좋은 시작은 대화에서. 브랜드의 이야기를 들려주세요.';
+	}
+	return $is_en
+		? 'A motion-website demo for a fictional creative studio. Meet the brand story, selected work, and insights.'
+		: '가상의 크리에이티브 스튜디오 모션 웹사이트 데모. 브랜드 스토리, 프로젝트, 인사이트를 만나보세요.';
 }

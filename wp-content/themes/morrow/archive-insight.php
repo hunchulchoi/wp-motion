@@ -8,7 +8,7 @@ $cats = get_terms( array( 'taxonomy' => 'insight_cat', 'hide_empty' => true, 'or
 $tags = get_terms( array( 'taxonomy' => 'insight_tag', 'hide_empty' => true, 'orderby' => 'name', 'order' => 'ASC' ) );
 if ( is_wp_error( $cats ) ) $cats = array();
 if ( is_wp_error( $tags ) ) $tags = array();
-$active_tag = isset( $_GET['tag'] ) ? sanitize_title( wp_unslash( $_GET['tag'] ) ) : '';
+$active_tag = isset( $_GET['insight_tag'] ) ? sanitize_title( wp_unslash( $_GET['insight_tag'] ) ) : '';
 if ( $active_tag && ! in_array( $active_tag, wp_list_pluck( $tags, 'slug' ), true ) ) $active_tag = '';
 $is_en = function_exists( 'pll_current_language' ) && 'en' === pll_current_language( 'slug' );
 ?>
@@ -34,12 +34,20 @@ $is_en = function_exists( 'pll_current_language' ) && 'en' === pll_current_langu
 		</div><?php endif; ?>
 		<div class="article-list">
 			<?php
+			$any_visible = false;
 			foreach ( $all as $i => $post ) {
-				morrow_article_row( $post, sprintf( '%02d', $i + 1 ) );
+				$hidden = false;
+				if ( $active_tag ) {
+					$row_tags   = get_the_terms( $post->ID, 'insight_tag' );
+					$row_slugs  = ( $row_tags && ! is_wp_error( $row_tags ) ) ? wp_list_pluck( $row_tags, 'slug' ) : array();
+					$hidden     = ! in_array( $active_tag, $row_slugs, true );
+				}
+				$any_visible = $any_visible || ! $hidden;
+				morrow_article_row( $post, sprintf( '%02d', $i + 1 ), $hidden );
 			}
 			?>
 		</div>
-		<p class="empty-state" hidden><?php echo $is_en ? 'No articles match these filters.' : '선택한 분류에 해당하는 글이 없습니다.'; ?></p>
+		<p class="empty-state"<?php echo $any_visible ? ' hidden' : ''; ?>><?php echo $is_en ? 'No articles match these filters.' : '선택한 분류에 해당하는 글이 없습니다.'; ?></p>
 	</section>
 </main>
 <?php get_footer(); ?>

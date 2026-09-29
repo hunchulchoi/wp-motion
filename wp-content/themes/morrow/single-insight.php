@@ -19,7 +19,7 @@ $next     = morrow_next_in( morrow_insights(), get_post() );
 		<span class="eyebrow"><?php echo esc_html( $cat_name . ' / ' . get_the_date( 'Y.m.d' ) ); ?></span>
 		<h1 class="page-title reveal"><?php the_title(); ?></h1>
 		<p class="detail-lead"><?php echo esc_html( get_the_excerpt() ); ?></p>
-		<?php if ( $tags ) : ?><div class="insight-tags insight-detail-tags" aria-label="<?php echo esc_attr( $is_en ? 'Tags' : '태그' ); ?>"><?php foreach ( $tags as $tag ) : ?><a class="tag-chip" href="<?php echo esc_url( add_query_arg( 'tag', $tag->slug, morrow_url( '/insights/' ) ) ); ?>"><?php echo esc_html( $tag->name ); ?></a><?php endforeach; ?></div><?php endif; ?>
+		<?php if ( $tags ) : ?><div class="insight-tags insight-detail-tags" aria-label="<?php echo esc_attr( $is_en ? 'Tags' : '태그' ); ?>"><?php foreach ( $tags as $tag ) : ?><a class="tag-chip" href="<?php echo esc_url( add_query_arg( 'insight_tag', $tag->slug, morrow_url( '/insights/' ) ) ); ?>"><?php echo esc_html( $tag->name ); ?></a><?php endforeach; ?></div><?php endif; ?>
 	</section>
 	<div class="article-cover shell">
 		<span>THOUGHTS IN MOTION</span>
