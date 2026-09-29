@@ -64,6 +64,25 @@ add_action( 'init', function () {
 add_filter( 'pll_get_post_types', fn( $types ) => is_array( $types ) ? array_merge( $types, array( 'work', 'insight' ) ) : $types );
 add_filter( 'pll_get_taxonomies', fn( $taxes ) => is_array( $taxes ) ? array_merge( $taxes, array( 'insight_cat' ) ) : $taxes );
 
+/** Slug of the Korean counterpart for the queried object (Polylang-aware). */
+function morrow_ko_slug() {
+	$id = get_queried_object_id();
+	if ( ! $id ) return '';
+	if ( function_exists( 'pll_get_post' ) ) {
+		$id = pll_get_post( $id, 'ko' ) ?: $id;
+	}
+	return get_post_field( 'post_name', $id ) ?: '';
+}
+
+/* Translated pages never match page-{slug}.php (their slug differs), so they
+ * fall back to index.php. Reuse the Korean counterpart's template instead. */
+add_filter( 'template_include', function ( $template ) {
+	if ( ! is_page() || 'index.php' !== basename( $template ) ) return $template;
+	$slug = morrow_ko_slug();
+	$alt  = $slug ? locate_template( "page-{$slug}.php" ) : '';
+	return $alt ? $alt : $template;
+} );
+
 add_action( 'add_meta_boxes', function () {
 	add_meta_box( 'morrow_work_details', 'Work details', 'morrow_work_meta_box', 'work', 'normal', 'high' );
 } );

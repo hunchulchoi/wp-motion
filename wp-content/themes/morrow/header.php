@@ -19,11 +19,12 @@
 <body <?php body_class(); ?>>
 <?php wp_body_open(); ?>
 <?php
-$nav_current = '';
-if ( is_page( 'about' ) )       $nav_current = 'about';
+$nav_current  = '';
+$morrow_slug  = morrow_ko_slug();
+if ( 'about' === $morrow_slug )       $nav_current = 'about';
 elseif ( is_post_type_archive( 'work' ) || is_singular( 'work' ) ) $nav_current = 'works';
 elseif ( is_post_type_archive( 'insight' ) || is_singular( 'insight' ) ) $nav_current = 'insights';
-elseif ( is_page( 'contact' ) ) $nav_current = 'contact';
+elseif ( 'contact' === $morrow_slug ) $nav_current = 'contact';
 $nav_items = array(
 	array( 'about/', 'About', 'about' ),
 	array( 'works/', 'Works', 'works' ),
