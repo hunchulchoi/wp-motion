@@ -6,14 +6,28 @@ services:
     restart: "no"
     init: true
     stop_grace_period: 30s
+    environment:
+      WORDPRESS_DB_HOST: ${DB_HOST}:${DB_PORT:-3306}
+      WORDPRESS_DB_NAME: ${DB_NAME}
+      WORDPRESS_DB_USER: ${DB_USER}
+      WORDPRESS_DB_PASSWORD: ${DB_PASSWORD}
+      WORDPRESS_TABLE_PREFIX: ${WORDPRESS_TABLE_PREFIX:-wp_}
+      WORDPRESS_CONFIG_EXTRA: |
+        define('WP_POST_REVISIONS', 10);
+      WP_URL: https://${WP_DEMO_HOST:-wp-demo.devfor.link}
+      WP_TITLE: ${WP_TITLE:-Morrow Studio}
+      WP_ADMIN_USER: ${WP_ADMIN_USER:-admin}
+      WP_ADMIN_PASSWORD: ${WP_ADMIN_PASSWORD:-}
+      WP_ADMIN_EMAIL: ${WP_ADMIN_EMAIL:-demo@example.com}
     healthcheck:
-      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1/ || exit 1"]
+      test: ["CMD-SHELL", "php -r 'exit(fsockopen(\"127.0.0.1\",80)?0:1);'"]
       interval: 10s
       timeout: 3s
       retries: 5
-      start_period: 10s
+      start_period: 15s
     networks:
       - traefik
+      - mariadb
     labels:
       sablier.enable: "true"
       sablier.group: wp-demo
@@ -32,3 +46,6 @@ networks:
   traefik:
     external: true
     name: ${TRAEFIK_NETWORK:-traefik_default}
+  mariadb:
+    external: true
+    name: ${MARIADB_NETWORK:-mariadb_default}

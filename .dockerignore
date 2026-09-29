@@ -9,5 +9,5 @@ package.json
 README.md
 AGENTS.md
 .dockerignore
-Dockerfile
 docker-compose.yml
+compose.local.yml

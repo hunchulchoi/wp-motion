@@ -1,9 +1,9 @@
 {
   "name": "wp-motion-demo",
   "private": true,
-  "version": "0.1.1",
+  "version": "0.2.0",
   "scripts": {
-    "dev": "node scripts/dev-server.mjs",
-    "check": "node scripts/check-pages.mjs"
+    "dev": "docker compose -f docker-compose.yml -f compose.local.yml up --build",
+    "check": "node scripts/check-site.mjs"
   }
 }

@@ -1,0 +1,36 @@
+# Local dev: own MariaDB + published port, isolated from the shared dev DB.
+# Usage: docker compose -f docker-compose.yml -f compose.local.yml up --build
+# Requires the external networks to exist locally once:
+#   docker network create traefik_default mariadb_default
+services:
+  app:
+    ports:
+      - "8090:80"
+    environment:
+      WORDPRESS_DB_HOST: db:3306
+      WORDPRESS_DB_NAME: wp_motion
+      WORDPRESS_DB_USER: wp_motion
+      WORDPRESS_DB_PASSWORD: local-dev
+      WP_URL: http://localhost:8090
+      WP_ADMIN_PASSWORD: local-dev
+    depends_on:
+      - db
+    networks:
+      - localdb
+  db:
+    image: mariadb:11.4
+    environment:
+      MARIADB_DATABASE: wp_motion
+      MARIADB_USER: wp_motion
+      MARIADB_PASSWORD: local-dev
+      MARIADB_RANDOM_ROOT_PASSWORD: "yes"
+    volumes:
+      - wp_local_db:/var/lib/mysql
+    networks:
+      - localdb
+
+networks:
+  localdb:
+
+volumes:
+  wp_local_db:
