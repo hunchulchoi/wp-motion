@@ -1,0 +1,13 @@
+.git
+.env
+.env.*
+!.env.example
+docs
+scripts
+node_modules
+package.json
+README.md
+AGENTS.md
+.dockerignore
+Dockerfile
+docker-compose.yml
