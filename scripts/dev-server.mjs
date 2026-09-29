@@ -8,9 +8,9 @@ const allowed=new Set([
   'index.html','about/index.html','contact/index.html',
   'works/index.html','works/aster/index.html','works/namu/index.html','works/forma/index.html',
   'insights/index.html','insights/motion-matters/index.html','insights/quiet-design/index.html','insights/better-stories/index.html',
-  'assets/site.css','assets/site.js','assets/aster.svg','assets/namu.svg','assets/forma.svg'
+  'assets/site.css','assets/site.js','assets/aster.svg','assets/namu.svg','assets/forma.svg','assets/hero-dream.jpg'
 ]);
-const mime={html:'text/html; charset=utf-8',css:'text/css; charset=utf-8',js:'text/javascript; charset=utf-8',svg:'image/svg+xml'};
+const mime={html:'text/html; charset=utf-8',css:'text/css; charset=utf-8',js:'text/javascript; charset=utf-8',svg:'image/svg+xml',jpg:'image/jpeg'};
 const server=createServer(async(req,res)=>{
   if(req.method!=='GET'&&req.method!=='HEAD'){res.writeHead(405);res.end();return}
   let path;
