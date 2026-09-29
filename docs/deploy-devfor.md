@@ -12,6 +12,8 @@ Portainer Git 스택으로 배포하는 설정. 워드프레스(apache) 이미�
   재생성 시 이미 설치된 DB면 install은 건너뛰고 시드만 재적용한다(슬러그 기준 upsert).
 - `docker/morrow-seed.php` — 페이지(Home/About/Contact), `work` CPT 3건, `insight` CPT 글 3건,
   앞 페이지 옵션을 만들고 기본 설치 콘텐츠(Hello world 등)를 지운다.
+- `docker/morrow-languages.php` — Polylang 설정(ko 기본, en은 `/en/` 접두어)과 EN 번역
+  페이지·Works·인사이트·분류 용어 시드. Polylang 플러그인은 Dockerfile에서 다운로드해 베이크한다.
 - `docker-compose.yml` — `app` 서비스 1개(빌드 이미지, :80). Traefik 라우터 `wp-demo` →
   `Host(wp-demo.devfor.link)`, web+websecure, Let's Encrypt. 미들웨어 `crowdsec-bouncer@file`,
   `global-ratelimit@file`, `sablier-wp-demo@file`. Sablier 그룹 `wp-demo`.

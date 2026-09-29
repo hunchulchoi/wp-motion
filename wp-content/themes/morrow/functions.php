@@ -56,6 +56,11 @@ add_action( 'init', function () {
 	}
 } );
 
+/* Polylang: translate our custom types (default is post/page only). */
+
+add_filter( 'pll_get_post_types', fn( $types ) => is_array( $types ) ? array_merge( $types, array( 'work', 'insight' ) ) : $types );
+add_filter( 'pll_get_taxonomies', fn( $taxes ) => is_array( $taxes ) ? array_merge( $taxes, array( 'insight_cat' ) ) : $taxes );
+
 add_action( 'add_meta_boxes', function () {
 	add_meta_box( 'morrow_work_details', 'Work details', 'morrow_work_meta_box', 'work', 'normal', 'high' );
 } );
@@ -104,6 +109,24 @@ function morrow_works() {
 		'orderby'        => 'menu_order',
 		'order'          => 'ASC',
 	) );
+}
+
+/**
+ * Language-aware internal URL. On English pages resolves the translated page
+ * when one exists, otherwise prefixes /en/.
+ */
+function morrow_url( $path = '/' ) {
+	if ( function_exists( 'pll_current_language' ) && 'en' === pll_current_language( 'slug' ) ) {
+		$slug = trim( $path, '/' );
+		if ( $slug ) {
+			$page = get_page_by_path( $slug );
+			if ( $page && function_exists( 'pll_get_post' ) && ( $tr = pll_get_post( $page->ID, 'en' ) ) ) {
+				return get_permalink( $tr );
+			}
+		}
+		return home_url( '/en' . $path );
+	}
+	return home_url( $path );
 }
 
 function morrow_img( $file, $alt = '', $class = '' ) {

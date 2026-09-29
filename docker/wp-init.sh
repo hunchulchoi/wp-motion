@@ -11,9 +11,10 @@ wp() { runuser -u www-data -- wp --path=/var/www/html "$@"; }
 # The wordpress image declares /var/www/html a VOLUME, so the docroot may be a
 # reused anonymous volume holding stale theme code. Force-sync the baked-in theme.
 until [ -d /var/www/html/wp-content ]; do sleep 1; done
-rm -rf /var/www/html/wp-content/themes/morrow
+rm -rf /var/www/html/wp-content/themes/morrow /var/www/html/wp-content/plugins/polylang
 cp -a /usr/src/wordpress/wp-content/themes/morrow /var/www/html/wp-content/themes/
-chown -R www-data:www-data /var/www/html/wp-content/themes/morrow
+cp -a /usr/src/wordpress/wp-content/plugins/polylang /var/www/html/wp-content/plugins/
+chown -R www-data:www-data /var/www/html/wp-content/themes/morrow /var/www/html/wp-content/plugins/polylang
 
 # Wait until wp-config.php exists and the DB answers. Pure-PHP probe: the image
 # has no mysql client binary (so `wp db *` is out) and `wp eval` cannot load
@@ -57,7 +58,9 @@ wp option update blogdescription "Make tomorrow move" >/dev/null
 wp option update permalink_structure "/%postname%/" >/dev/null
 wp option update timezone_string "Asia/Seoul" >/dev/null
 wp theme activate morrow >/dev/null
+wp plugin activate polylang >/dev/null || echo "wp-init: polylang activation failed" >&2
 wp eval-file /usr/local/share/morrow-seed.php
+wp eval-file /usr/local/share/morrow-languages.php
 wp rewrite flush >/dev/null
 
 echo "wp-init: ready at $WP_URL"

@@ -4,6 +4,8 @@ const routes = [
   '/', '/about/', '/works/', '/works/aster/', '/works/namu/', '/works/forma/',
   '/insights/', '/insights/motion-matters/', '/insights/quiet-design/', '/insights/better-stories/',
   '/contact/',
+  '/en/', '/en/about-us/', '/en/works/', '/en/works/aster-culture/',
+  '/en/insights/', '/en/insights/how-motion-gives-direction/', '/en/contact-us/',
 ];
 let checked = 0;
 for (const route of routes) {
@@ -24,4 +26,4 @@ for (const asset of ['site.css', 'theme.js', 'morrow-logo.svg', 'hero-dream.jpg'
 }
 const admin = await fetch(`${base}/wp-login.php`);
 if (!admin.ok) throw new Error(`/wp-login.php: HTTP ${admin.status}`);
-console.log(`Checked ${checked} pages, theme assets, and wp-login at ${base}.`);
+console.log(`Checked ${checked} pages (incl. /en/), theme assets, and wp-login at ${base}.`);

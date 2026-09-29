@@ -16,7 +16,7 @@ $posts = array_slice( morrow_insights(), 0, 2 );
 				<p class="cinematic-lead">브랜드의 내일을 말하는 방식.<br>우리는 그 다음 장면을 디자인합니다.</p>
 			</div>
 			<div class="cinematic-bottom">
-				<a class="cinematic-cta" href="<?php echo esc_url( home_url( '/works/' ) ); ?>"><span>Explore our work</span><span aria-hidden="true">↗</span></a>
+				<a class="cinematic-cta" href="<?php echo esc_url( morrow_url( '/works/' ) ); ?>"><span>Explore our work</span><span aria-hidden="true">↗</span></a>
 				<span class="cinematic-scroll">SCROLL TO EXPLORE <span aria-hidden="true">↓</span></span>
 				<a class="cinematic-down" href="#intro" aria-label="소개 영역으로 이동">↓</a>
 			</div>
@@ -31,7 +31,7 @@ $posts = array_slice( morrow_insights(), 0, 2 );
 	<section class="section shell">
 		<div class="section-heading">
 			<div><span class="eyebrow">Selected work / 01—03</span><h2 class="section-title reveal">Work that<br>speaks for itself.</h2></div>
-			<a class="text-link" href="<?php echo esc_url( home_url( '/works/' ) ); ?>"><span>모든 프로젝트</span><span>↗</span></a>
+			<a class="text-link" href="<?php echo esc_url( morrow_url( '/works/' ) ); ?>"><span>모든 프로젝트</span><span>↗</span></a>
 		</div>
 		<div class="project-grid"><?php foreach ( $works as $work ) morrow_project_card( $work ); ?></div>
 	</section>
@@ -51,7 +51,7 @@ $posts = array_slice( morrow_insights(), 0, 2 );
 	<section class="section shell">
 		<div class="section-heading">
 			<div><span class="eyebrow">Latest thinking</span><h2 class="section-title reveal">Ideas worth<br>sharing.</h2></div>
-			<a class="text-link" href="<?php echo esc_url( home_url( '/insights/' ) ); ?>"><span>모든 인사이트</span><span>↗</span></a>
+			<a class="text-link" href="<?php echo esc_url( morrow_url( '/insights/' ) ); ?>"><span>모든 인사이트</span><span>↗</span></a>
 		</div>
 		<div class="article-list">
 			<?php

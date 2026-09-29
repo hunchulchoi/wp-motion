@@ -10,6 +10,7 @@
 - `wp-content/themes/morrow/assets/` — 정적 데모와 동일한 `site.css`와 상호작용용 `theme.js`(KR/EN 전환, 필터, 리빌, 문의 폼 검증, 읽기 진행 표시).
 - `docker/wp-init.sh` — 엔트리포인트. Apache를 띄우고 DB 준비 후 `wp core install` → 테마 활성화 → 시드 → 퍼머링크까지 자동 수행.
 - `docker/morrow-seed.php` — 데모 콘텐츠 시드(멱등, 슬러그 기준 upsert). 페이지·Works 3건·인사이트 3건과 앞 페이지 옵션을 만든다.
+- `docker/morrow-languages.php` — Polylang(ko 기본 + en, `/en/` 접두어) 설정과 EN 번역 콘텐츠 시드. 플러그인은 이미지 빌드 시 포함된다.
 - `docker-compose.yml` — 운영 스택(Traefik + Sablier, 외부 MariaDB).
 - `compose.local.yml` — 로컬 확인용 오버라이드(전용 MariaDB + :8090 노출).
 
@@ -28,8 +29,8 @@ npm run dev        # == docker compose -f docker-compose.yml -f compose.local.ym
 npm run check      # BASE env로 대상 지정 가능 (기본 http://localhost:8090)
 ```
 
-11개 URL과 테마 에셋, wp-login을 점검합니다.
+18개 URL(ko 11 + en 7)과 테마 에셋, wp-login을 점검합니다.
 
-시연 여정: Home → Works → 분류 필터 → 프로젝트 상세 → Contact, Home → Insights → 글 상세. KR/EN 버튼은 기존과 같이 클라이언트 사전 방식 예시이며, 문의 폼은 입력 검증만 합니다.
+시연 여정: Home → Works → 분류 필터 → 프로젝트 상세 → Contact, Home → Insights → 글 상세. KR/EN 버튼은 Polylang 번역 링크로 동작한다. EN 페이지의 크롬 문자열은 기존 클라이언트 사전으로 치환되며, 문의 폼은 입력 검증만 합니다.
 
-배포·CD는 [devfor.link 배포 문서](docs/deploy-devfor.md), 범위는 [데모 MVP 계획](docs/demo-mvp-plan.md) 참고. 정식 다국어·SEO 플러그인, 외부 블로그 이관, 메일 전송은 아직 구현하지 않았습니다.
+배포·CD는 [devfor.link 배포 문서](docs/deploy-devfor.md), 범위는 [데모 MVP 계획](docs/demo-mvp-plan.md) 참고. SEO·번역 관리 플러그인 확장, 외부 블로그 이관, 메일 전송은 아직 구현하지 않았습니다.

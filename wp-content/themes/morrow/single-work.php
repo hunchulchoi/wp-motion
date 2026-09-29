@@ -9,7 +9,7 @@ $next = morrow_next_in( morrow_works(), get_post() );
 ?>
 <main id="main">
 	<section class="shell detail-hero">
-		<a class="back-link" href="<?php echo esc_url( get_post_type_archive_link( 'work' ) ); ?>">← &nbsp; All works</a>
+		<a class="back-link" href="<?php echo esc_url( morrow_url( '/works/' ) ); ?>">← &nbsp; All works</a>
 		<span class="eyebrow"><?php echo esc_html( $meta['category'] . ' / ' . $meta['year'] ); ?></span>
 		<h1 class="page-title reveal"><?php the_title(); ?></h1>
 		<p class="detail-lead"><?php echo esc_html( $meta['summary'] ); ?></p>

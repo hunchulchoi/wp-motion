@@ -12,7 +12,7 @@ $next     = morrow_next_in( morrow_insights(), get_post() );
 <div class="reading-progress" aria-hidden="true"></div>
 <main id="main">
 	<section class="shell article-hero">
-		<a class="back-link" href="<?php echo esc_url( get_post_type_archive_link( 'insight' ) ); ?>">← &nbsp; All insights</a>
+		<a class="back-link" href="<?php echo esc_url( morrow_url( '/insights/' ) ); ?>">← &nbsp; All insights</a>
 		<span class="eyebrow"><?php echo esc_html( $cat_name . ' / ' . get_the_date( 'Y.m.d' ) ); ?></span>
 		<h1 class="page-title reveal"><?php the_title(); ?></h1>
 		<p class="detail-lead"><?php echo esc_html( get_the_excerpt() ); ?></p>

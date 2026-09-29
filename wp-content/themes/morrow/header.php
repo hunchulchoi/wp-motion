@@ -34,15 +34,24 @@ $nav_items = array(
 <a class="skip-link" href="#main">본문으로 건너뛰기</a>
 <header class="site-header">
 	<div class="shell header-inner">
-		<a class="brand" href="<?php echo esc_url( home_url( '/' ) ); ?>" aria-label="Morrow Studio 홈"><img src="<?php echo esc_url( get_theme_file_uri( 'assets/morrow-logo.svg' ) ); ?>" alt="" width="134" height="33"></a>
+		<a class="brand" href="<?php echo esc_url( morrow_url( '/' ) ); ?>" aria-label="Morrow Studio 홈"><img src="<?php echo esc_url( get_theme_file_uri( 'assets/morrow-logo.svg' ) ); ?>" alt="" width="134" height="33"></a>
 		<nav class="site-nav" id="site-nav" aria-label="주요 메뉴">
 			<?php foreach ( $nav_items as [ $path, $label, $key ] ) : ?>
-				<a href="<?php echo esc_url( home_url( '/' . $path ) ); ?>" <?php echo 'contact' === $key ? 'class="nav-contact" ' : ''; ?><?php echo $nav_current === $key ? 'aria-current="page"' : ''; ?>><?php echo esc_html( $label ); ?></a>
+				<a href="<?php echo esc_url( morrow_url( '/' . $path ) ); ?>" <?php echo 'contact' === $key ? 'class="nav-contact" ' : ''; ?><?php echo $nav_current === $key ? 'aria-current="page"' : ''; ?>><?php echo esc_html( $label ); ?></a>
 			<?php endforeach; ?>
 		</nav>
 		<div class="header-actions">
-			<button class="lang-button" type="button" aria-label="언어 전환, 현재 한국어">KR <span aria-hidden="true">/</span> EN</button>
-			<a class="contact-pill" href="<?php echo esc_url( home_url( '/contact/' ) ); ?>">Let's talk ↗</a>
+			<?php if ( function_exists( 'pll_the_languages' ) ) :
+				$morrow_langs = pll_the_languages( array( 'raw' => 1 ) );
+				$morrow_cur   = function_exists( 'pll_current_language' ) ? pll_current_language( 'slug' ) : 'ko';
+				$morrow_other = 'ko' === $morrow_cur ? 'en' : 'ko';
+				$morrow_url   = ! empty( $morrow_langs[ $morrow_other ]['url'] ) ? $morrow_langs[ $morrow_other ]['url'] : morrow_url( '/' );
+				?>
+				<a class="lang-button" href="<?php echo esc_url( $morrow_url ); ?>" aria-label="<?php echo esc_attr( 'ko' === $morrow_cur ? 'Switch to English' : '한국어로 전환' ); ?>"><?php echo 'ko' === $morrow_cur ? 'KR <span aria-hidden="true">/</span> EN' : 'EN <span aria-hidden="true">/</span> KR'; ?></a>
+			<?php else : ?>
+				<button class="lang-button" type="button" aria-label="언어 전환, 현재 한국어">KR <span aria-hidden="true">/</span> EN</button>
+			<?php endif; ?>
+			<a class="contact-pill" href="<?php echo esc_url( morrow_url( '/contact/' ) ); ?>">Let's talk ↗</a>
 			<button class="menu-button" type="button" aria-controls="site-nav" aria-expanded="false" aria-label="메뉴 열기">☰</button>
 		</div>
 	</div>
