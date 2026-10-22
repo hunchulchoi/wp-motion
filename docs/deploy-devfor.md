@@ -4,7 +4,7 @@ Portainer Git 스택으로 배포하는 설정. 워드프레스(apache) 이미�
 
 ## 구성
 
-- `Dockerfile` — `wordpress:php8.3-apache` 베이스. `wordpress:cli` 이미지에서 `wp` 바이너리를 복사하고,
+- `Dockerfile` — `wordpress:php8.4-apache` 베이스. `wordpress:cli` 이미지에서 `wp` 바이너리를 복사하고,
   테마를 `/usr/src/wordpress/wp-content/`에, 엔트리포인트/시드를 `/usr/local`에 넣는다.
 - `docker/wp-init.sh` — PID1 래퍼. `docker-entrypoint.sh apache2-foreground`를 백그라운드로 띄운 뒤
   PHP mysqli로 DB 준비를 기다리고 `wp core install`(최초 1회) → 옵션/퍼머링크(`/%postname%/`)

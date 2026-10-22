@@ -1,6 +1,6 @@
 FROM wordpress:cli AS wpcli
 
-FROM wordpress:php8.3-apache
+FROM wordpress:php8.4-apache
 COPY --from=wpcli /usr/local/bin/wp /usr/local/bin/wp
 COPY wp-content/ /usr/src/wordpress/wp-content/
 RUN php -r 'copy("https://downloads.wordpress.org/plugin/polylang.latest-stable.zip","/tmp/polylang.zip");' \
